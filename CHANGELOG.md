@@ -12,6 +12,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - Les middlewares globaux peuvent désormais post-traiter les réponses complètes via `applyToResponse()` ou `compress()`.
 - Les réponses d’erreur et les réponses interrompues par un middleware passent également par ce post-traitement.
 - Ajout d’un test de pipeline pour vérifier l’ajout d’en-têtes après l’exécution de la route.
+- Ajout de tests couvrant le post-traitement des réponses bloquées et des erreurs 404.
 
 ## [1.4.4] - 2025-01-15
 

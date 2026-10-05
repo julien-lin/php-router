@@ -72,6 +72,51 @@ class MiddlewareTest extends TestCase
         $this->assertSame('applied', $response->getHeaders()['x-test-middleware'] ?? null);
     }
 
+    public function testGlobalMiddlewarePostProcessesBlockedResponses(): void
+    {
+        $middleware = new class implements Middleware {
+            public function handle(Request $request): ?Response
+            {
+                return new Response(429, 'Too Many Requests');
+            }
+
+            public function applyToResponse(Response $response): Response
+            {
+                $response->setHeader('X-Post-Processed', 'yes');
+                return $response;
+            }
+        };
+
+        $this->router->addMiddleware($middleware);
+        $response = $this->router->handle(new Request('/missing', 'GET'));
+
+        $this->assertSame(429, $response->getStatusCode());
+        $this->assertSame('Too Many Requests', $response->getContent());
+        $this->assertSame('yes', $response->getHeaders()['x-post-processed'] ?? null);
+    }
+
+    public function testGlobalMiddlewarePostProcessesNotFoundResponses(): void
+    {
+        $middleware = new class implements Middleware {
+            public function handle(Request $request): ?Response
+            {
+                return null;
+            }
+
+            public function applyToResponse(Response $response): Response
+            {
+                $response->setHeader('X-Post-Processed', 'not-found');
+                return $response;
+            }
+        };
+
+        $this->router->addMiddleware($middleware);
+        $response = $this->router->handle(new Request('/missing', 'GET'));
+
+        $this->assertSame(404, $response->getStatusCode());
+        $this->assertSame('not-found', $response->getHeaders()['x-post-processed'] ?? null);
+    }
+
     /**
      * Test qu'un middleware global peut bloquer l'exécution
      */
