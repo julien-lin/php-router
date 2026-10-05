@@ -275,7 +275,7 @@ class Router
       foreach ($this->middlewares as $middleware) {
         $response = $this->executeMiddleware($middleware, $request);
         if ($response instanceof Response) {
-          return $response;
+          return $this->applyResponseMiddleware($response);
         }
       }
 
@@ -289,7 +289,7 @@ class Router
       if (isset($this->routes[$path])) {
         // Route statique trouvée
         if (!isset($this->routes[$path][$method])) {
-          return new Response(405, 'Method Not Allowed');
+          return $this->applyResponseMiddleware(new Response(405, 'Method Not Allowed'));
         }
         $route = $this->routes[$path][$method];
       } else {
@@ -301,7 +301,7 @@ class Router
           if (preg_match($dynamicRoute['pattern'], $path, $matches)) {
             // Route dynamique trouvée
             if (!isset($dynamicRoute['methods'][$method])) {
-              return new Response(405, 'Method Not Allowed');
+              return $this->applyResponseMiddleware(new Response(405, 'Method Not Allowed'));
             }
             
             // Extraire les paramètres
@@ -318,7 +318,7 @@ class Router
 
       // Si aucune route n'a été trouvée
       if ($route === null) {
-        return ErrorHandler::handleNotFound();
+        return $this->applyResponseMiddleware(ErrorHandler::handleNotFound());
       }
       
       // Ajouter les paramètres de route à la requête
@@ -330,7 +330,7 @@ class Router
       foreach ($route['middlewares'] as $middlewareClass) {
         $response = $this->executeMiddleware($middlewareClass, $request);
         if ($response instanceof Response) {
-          return $response;
+          return $this->applyResponseMiddleware($response);
         }
       }
 
@@ -431,15 +431,35 @@ class Router
       
       // Si la méthode retourne une Response, la retourner
       if ($result instanceof Response) {
-        return $result;
+        return $this->applyResponseMiddleware($result);
       }
       
       // Sinon, créer une réponse vide (le contrôleur a déjà envoyé la réponse via View ou redirect)
-      return new Response(200);
+      return $this->applyResponseMiddleware(new Response(200));
 
     } catch (\Throwable $e) {
-      return ErrorHandler::handleServerError($e);
+      return $this->applyResponseMiddleware(ErrorHandler::handleServerError($e));
     }
+  }
+
+  /**
+   * Applique les étapes optionnelles de post-traitement des middlewares globaux.
+   *
+   * Les middlewares de blocage utilisent handle(), tandis que les middlewares
+   * qui enrichissent ou transforment la réponse exposent explicitement
+   * applyToResponse() ou compress().
+   */
+  private function applyResponseMiddleware(Response $response): Response
+  {
+    foreach ($this->middlewares as $middleware) {
+      if (method_exists($middleware, 'applyToResponse')) {
+        $response = $middleware->applyToResponse($response);
+      } elseif (method_exists($middleware, 'compress')) {
+        $response = $middleware->compress($response);
+      }
+    }
+
+    return $response;
   }
 
   /**

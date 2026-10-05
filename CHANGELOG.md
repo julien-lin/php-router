@@ -5,6 +5,14 @@ Tous les changements notables de ce projet seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [Unreleased]
+
+### Middleware
+
+- Les middlewares globaux peuvent désormais post-traiter les réponses complètes via `applyToResponse()` ou `compress()`.
+- Les réponses d’erreur et les réponses interrompues par un middleware passent également par ce post-traitement.
+- Ajout d’un test de pipeline pour vérifier l’ajout d’en-têtes après l’exécution de la route.
+
 ## [1.4.4] - 2025-01-15
 
 ### ⚡ Optimisation Performance (Phase 2.1)
@@ -245,4 +253,3 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 [1.2.0]: https://github.com/julien-lin/php-router/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/julien-lin/php-router/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/julien-lin/php-router/releases/tag/v1.0.0
-

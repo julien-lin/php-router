@@ -49,6 +49,29 @@ class MiddlewareTest extends TestCase
         $this->assertTrue($state->called, 'Le middleware global devrait être appelé');
     }
 
+    public function testGlobalMiddlewareCanPostProcessTheResponse(): void
+    {
+        $middleware = new class implements Middleware {
+            public function handle(Request $request): ?Response
+            {
+                return null;
+            }
+
+            public function applyToResponse(Response $response): Response
+            {
+                $response->setHeader('X-Test-Middleware', 'applied');
+                return $response;
+            }
+        };
+
+        $this->router->addMiddleware($middleware);
+        $this->router->registerRoutes(TestController::class);
+
+        $response = $this->router->handle(new Request('/test', 'GET'));
+
+        $this->assertSame('applied', $response->getHeaders()['x-test-middleware'] ?? null);
+    }
+
     /**
      * Test qu'un middleware global peut bloquer l'exécution
      */
