@@ -34,7 +34,6 @@ class SortedRoutesCacheTest extends TestCase
         // Accéder au cache via réflexion
         $reflection = new ReflectionClass($this->router);
         $cacheProperty = $reflection->getProperty('sortedDynamicRoutesCache');
-        $cacheProperty->setAccessible(true);
 
         // Le cache devrait être null avant le premier appel
         $cacheBefore = $cacheProperty->getValue($this->router);
@@ -66,7 +65,6 @@ class SortedRoutesCacheTest extends TestCase
         // Accéder au cache
         $reflection = new ReflectionClass($this->router);
         $cacheProperty = $reflection->getProperty('sortedDynamicRoutesCache');
-        $cacheProperty->setAccessible(true);
         $cacheAfterFirst = $cacheProperty->getValue($this->router);
 
         // Deuxième appel
@@ -94,7 +92,6 @@ class SortedRoutesCacheTest extends TestCase
         // Accéder au cache
         $reflection = new ReflectionClass($this->router);
         $cacheProperty = $reflection->getProperty('sortedDynamicRoutesCache');
-        $cacheProperty->setAccessible(true);
         $cacheBefore = $cacheProperty->getValue($this->router);
         $this->assertNotNull($cacheBefore, 'Le cache devrait être rempli');
         $this->assertIsArray($cacheBefore, 'Le cache devrait être un tableau');
@@ -122,7 +119,6 @@ class SortedRoutesCacheTest extends TestCase
         // Accéder au cache avant invalidation
         $reflection = new ReflectionClass($this->router);
         $cacheProperty = $reflection->getProperty('sortedDynamicRoutesCache');
-        $cacheProperty->setAccessible(true);
         $cacheBefore = $cacheProperty->getValue($this->router);
         $this->assertNotNull($cacheBefore, 'Le cache devrait être rempli avant invalidation');
 

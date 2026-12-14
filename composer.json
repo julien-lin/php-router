@@ -11,7 +11,8 @@
         "http",
         "routes",
         "attributes",
-        "psr-4"
+        "psr-4",
+        "php8.5"
     ],
     "homepage": "https://github.com/julien-lin/php-router",
     "license": "MIT",
@@ -27,7 +28,7 @@
         "source": "https://github.com/julien-lin/php-router"
     },
     "require": {
-        "php": ">=8.0"
+        "php": "^8.5"
     },
     "autoload": {
         "psr-4": {
