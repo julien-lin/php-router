@@ -5,6 +5,16 @@ Tous les changements notables de ce projet seront documentés dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.0.1] - 2026-12-16
+
+### Added
+- `ErrorHandler::setViewsPath()` : utilise `views/errors/{code}.html.php` pour les 404/500 HTML
+- `ErrorHandler::reset()` pour les tests
+
+### Changed
+- Page d'erreur de secours sans CDN Bootstrap (CSS inline)
+- Les requêtes API (`/api/*` ou `Accept: application/json`) restent en JSON
+
 ## [2.0.0] - 2026-12-14
 
 ### Breaking Changes

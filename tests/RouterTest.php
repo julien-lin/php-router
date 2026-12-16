@@ -16,6 +16,7 @@ class RouterTest extends TestCase
 
   protected function setUp(): void
   {
+    ErrorHandler::reset();
     $this->router = new Router();
   }
 
